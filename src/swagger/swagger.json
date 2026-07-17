@@ -1,0 +1,352 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SEO Audit Crawler API",
+    "version": "1.0.0",
+    "description": "Phase 1: Web Crawler API for SEO Audit Agent. Crawls websites and extracts page information without performing SEO analysis.",
+    "contact": {
+      "name": "API Support"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Health check endpoints"
+    },
+    {
+      "name": "Crawler",
+      "description": "Web crawling endpoints"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health check",
+        "description": "Check if the API is running",
+        "responses": {
+          "200": {
+            "description": "API is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "SEO Audit Crawler API is running"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crawl": {
+      "post": {
+        "tags": ["Crawler"],
+        "summary": "Crawl a website",
+        "description": "Crawl a website and extract page information. Respects robots.txt, reads sitemap.xml, and crawls internal pages up to the configured depth limit.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The URL to start crawling from",
+                    "example": "https://example.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Crawl completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "crawlTimeMs": {
+                      "type": "number",
+                      "description": "Total crawl time in milliseconds",
+                      "example": 12500
+                    },
+                    "pagesDiscovered": {
+                      "type": "number",
+                      "description": "Total number of unique pages discovered",
+                      "example": 45
+                    },
+                    "pagesVisited": {
+                      "type": "number",
+                      "description": "Number of pages successfully crawled",
+                      "example": 42
+                    },
+                    "failedPages": {
+                      "type": "number",
+                      "description": "Number of pages that failed to crawl",
+                      "example": 3
+                    },
+                    "retryCount": {
+                      "type": "number",
+                      "description": "Total number of retry attempts",
+                      "example": 2
+                    },
+                    "maxDepthReached": {
+                      "type": "number",
+                      "description": "Maximum crawl depth reached",
+                      "example": 3
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PageData"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crawler/info": {
+      "get": {
+        "tags": ["Crawler"],
+        "summary": "Get crawler information",
+        "description": "Get information about the current crawler configuration and supported engines",
+        "responses": {
+          "200": {
+            "description": "Crawler information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "currentEngine": {
+                          "type": "string",
+                          "example": "crawlee"
+                        },
+                        "supportedEngines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": ["crawlee", "playwright"]
+                        },
+                        "configuration": {
+                          "type": "object",
+                          "properties": {
+                            "maxDepth": {
+                              "type": "number",
+                              "example": 3
+                            },
+                            "maxPages": {
+                              "type": "number",
+                              "example": 500
+                            },
+                            "requestDelayMs": {
+                              "type": "number",
+                              "example": 1000
+                            },
+                            "pageTimeoutMs": {
+                              "type": "number",
+                              "example": 15000
+                            },
+                            "waitUntil": {
+                              "type": "string",
+                              "example": "networkidle"
+                            },
+                            "waitAfterLoadMs": {
+                              "type": "number",
+                              "example": 3000
+                            },
+                            "maxRetries": {
+                              "type": "number",
+                              "example": 1
+                            },
+                            "retryStatusCodes": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              },
+                              "example": [429, 503]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PageData": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The page URL",
+            "example": "https://example.com/about"
+          },
+          "status": {
+            "type": "number",
+            "description": "HTTP status code",
+            "example": 200
+          },
+          "depth": {
+            "type": "number",
+            "description": "Crawl depth (0 = homepage)",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title",
+            "example": "About Us - Example Company"
+          },
+          "metaDescription": {
+            "type": "string",
+            "description": "Meta description content",
+            "example": "Learn more about Example Company and our mission"
+          },
+          "canonical": {
+            "type": "string",
+            "description": "Canonical URL",
+            "example": "https://example.com/about"
+          },
+          "h1": {
+            "type": "array",
+            "description": "All H1 headings on the page",
+            "items": {
+              "type": "string"
+            },
+            "example": ["About Us", "Our Story"]
+          },
+          "links": {
+            "type": "array",
+            "description": "Internal links found on the page",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "https://example.com/contact",
+              "https://example.com/services"
+            ]
+          },
+          "images": {
+            "type": "array",
+            "description": "Images on the page",
+            "items": {
+              "type": "object",
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "description": "Image source URL"
+                },
+                "alt": {
+                  "type": "string",
+                  "description": "Image alt text"
+                }
+              }
+            },
+            "example": [
+              {
+                "src": "https://example.com/images/team.jpg",
+                "alt": "Our team photo"
+              }
+            ]
+          },
+          "bodyText": {
+            "type": "string",
+            "description": "Extracted body text content"
+          },
+          "bodyWordCount": {
+            "type": "number",
+            "description": "Word count of body text",
+            "example": 485
+          },
+          "responseTimeMs": {
+            "type": "number",
+            "description": "Page response time in milliseconds",
+            "example": 234
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "error": {
+            "type": "string",
+            "example": "Invalid URL format"
+          }
+        }
+      }
+    }
+  }
+}

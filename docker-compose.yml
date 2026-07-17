@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  crawler:
+    build: .
+    container_name: seo-audit-crawler
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - CRAWLER_ENGINE=crawlee
+      - WAIT_UNTIL=networkidle
+      - WAIT_AFTER_LOAD_MS=3000
+      - MAX_DEPTH=3
+      - MAX_PAGES=500
+      - REQUEST_DELAY_MS=1000
+      - PAGE_TIMEOUT_MS=15000
+      - MAX_RETRIES=1
+      - RETRY_STATUS_CODES=429,503
+    volumes:
+      - ./storage:/usr/src/app/storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
